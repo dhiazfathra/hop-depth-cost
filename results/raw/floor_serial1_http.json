@@ -1,0 +1,20 @@
+{
+  "arm": "serial1",
+  "transport": "http",
+  "payload": "floor",
+  "limit": 0,
+  "rate": 1500,
+  "vus": 128,
+  "rep": 1,
+  "reqs": 45015,
+  "rps": 1499.8342938991664,
+  "p50_ms": 0.639176,
+  "p95_ms": 4.694192199999998,
+  "p99_ms": 11.83096525999998,
+  "avg_ms": 1.4468720773519979,
+  "max_ms": 86.405231,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 4951650,
+  "url": "http://gw-serial:8080/floor?user=1&hops=1&t=http"
+}

@@ -1,0 +1,20 @@
+{
+  "arm": "serial1",
+  "transport": "grpc",
+  "payload": "floor",
+  "limit": 0,
+  "rate": 1500,
+  "vus": 128,
+  "rep": 1,
+  "reqs": 44942,
+  "rps": 1497.9064358149485,
+  "p50_ms": 0.658747,
+  "p95_ms": 5.344605599999999,
+  "p99_ms": 32.71037462999998,
+  "avg_ms": 1.9467641592719753,
+  "max_ms": 139.606922,
+  "failed": 0,
+  "dropped": 56,
+  "recv_bytes": 4943620,
+  "url": "http://gw-serial:8080/floor?user=1&hops=1&t=grpc"
+}

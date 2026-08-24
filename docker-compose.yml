@@ -1,0 +1,166 @@
+name: hop-depth-cost
+
+# Images are pinned by digest so the harness is reproducible:
+#   postgres:18-alpine  sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2
+#   grafana/k6:latest   sha256:5221b620a4f874faff6e32ba597aa667c058391fe4898b1c6f6377f062c6cdec
+#   golang:1.27-alpine  sha256:4c9fe60190a2a3350ddc51de80d0224b8a6698d12bdfc999fee45ea9d6c46dbc
+#   alpine:3.21         sha256:48b0309ca019d89d40f670aa1bc06e426dc0931948452e8491e3d65087abc07d
+
+x-app: &app
+  build: .
+  environment: &env
+    DATABASE_URL: postgres://bench:bench@postgres:5432/bench?sslmode=disable
+    POOL_MAX_CONNS: "16"
+    LISTEN: ":8080"
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+x-svc: &svc
+  <<: *app
+  environment: &svcenv
+    <<: *env
+    MODE: svc
+    GRPC_LISTEN: ":9090"
+
+services:
+  postgres:
+    image: postgres@sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2
+    environment:
+      POSTGRES_USER: bench
+      POSTGRES_PASSWORD: bench
+      POSTGRES_DB: bench
+    command:
+      ["postgres", "-c", "shared_buffers=512MB", "-c", "max_connections=600"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bench"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  seed:
+    <<: *app
+    entrypoint: ["seed"]
+    restart: "no"
+    profiles: ["tools"]
+
+  k6:
+    image: grafana/k6@sha256:5221b620a4f874faff6e32ba597aa667c058391fe4898b1c6f6377f062c6cdec
+    entrypoint: ["k6"]
+    working_dir: /work
+    volumes: [".:/work"]
+    profiles: ["tools"]
+
+  monolith:
+    <<: *app
+    environment:
+      <<: *env
+      MODE: monolith
+      PPROF_ADDR: ":6060"
+    ports: ["18081:8080", "16061:6060"]
+
+  svc1:
+    <<: *svc
+    environment:
+      <<: *svcenv
+      NEXT_HOP: http://svc2:8080
+      NEXT_HOP_GRPC: svc2:9090
+
+  svc2:
+    <<: *svc
+    environment:
+      <<: *svcenv
+      NEXT_HOP: http://svc3:8080
+      NEXT_HOP_GRPC: svc3:9090
+
+  svc3:
+    <<: *svc
+    environment:
+      <<: *svcenv
+      NEXT_HOP: http://svc4:8080
+      NEXT_HOP_GRPC: svc4:9090
+
+  svc4:
+    <<: *svc
+    environment:
+      <<: *svcenv
+      NEXT_HOP: http://svc5:8080
+      NEXT_HOP_GRPC: svc5:9090
+
+  svc5:
+    <<: *svc
+    environment:
+      <<: *svcenv
+
+  bff-a1:
+    <<: *svc
+    environment:
+      <<: *svcenv
+      NEXT_HOP: http://bff-b1:8080
+      NEXT_HOP_GRPC: bff-b1:9090
+
+  bff-b1:
+    <<: *svc
+    environment:
+      <<: *svcenv
+
+  bff-a2:
+    <<: *svc
+    environment:
+      <<: *svcenv
+      NEXT_HOP: http://bff-b2:8080
+      NEXT_HOP_GRPC: bff-b2:9090
+
+  bff-b2:
+    <<: *svc
+    environment:
+      <<: *svcenv
+
+  bff-a3:
+    <<: *svc
+    environment:
+      <<: *svcenv
+      NEXT_HOP: http://bff-b3:8080
+      NEXT_HOP_GRPC: bff-b3:9090
+
+  bff-b3:
+    <<: *svc
+    environment:
+      <<: *svcenv
+
+  gw-serial:
+    <<: *app
+    environment:
+      <<: *env
+      MODE: gw-serial
+      DEPTH: "1"
+      TARGETS: http://svc1:8080
+      TARGETS_GRPC: svc1:9090
+      PPROF_ADDR: ":6060"
+    depends_on: [svc1, svc2, svc3, svc4, svc5]
+    ports: ["18082:8080", "16062:6060"]
+
+  gw-fanout:
+    <<: *app
+    environment:
+      <<: *env
+      MODE: gw-fanout
+      WIDTH: "5"
+      TARGETS: http://svc1:8080,http://svc2:8080,http://svc3:8080,http://svc4:8080,http://svc5:8080
+      TARGETS_GRPC: svc1:9090,svc2:9090,svc3:9090,svc4:9090,svc5:9090
+      PPROF_ADDR: ":6060"
+    depends_on: [svc1, svc2, svc3, svc4, svc5]
+    ports: ["18083:8080", "16063:6060"]
+
+  gw-bff:
+    <<: *app
+    environment:
+      <<: *env
+      MODE: gw-bff
+      DEPTH: "2"
+      WIDTH: "3"
+      TARGETS: http://bff-a1:8080,http://bff-a2:8080,http://bff-a3:8080
+      TARGETS_GRPC: bff-a1:9090,bff-a2:9090,bff-a3:9090
+      PPROF_ADDR: ":6060"
+    depends_on: [bff-a1, bff-a2, bff-a3]
+    ports: ["18084:8080", "16064:6060"]

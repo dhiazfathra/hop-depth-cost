@@ -1,0 +1,40 @@
+syntax = "proto3";
+package read;
+option go_package = "github.com/dhiazfathra/hop-depth-cost/internal/pb";
+
+message Order {
+  int64 id = 1;
+  string sku = 2;
+  int32 qty = 3;
+  int64 price_cents = 4;
+  string note = 5;
+}
+
+message Composed {
+  int64 user_id = 1;
+  string name = 2;
+  string email = 3;
+  string bio = 4;
+  repeated Order orders = 5;
+}
+
+// ReadRequest carries the row slice (limit/offset) and the remaining chain
+// depth, so one service node serves every serial depth: hops > 1 forwards to
+// NEXT_HOP, hops == 1 reads the slice out of Postgres.
+message ReadRequest {
+  int64 user_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+  int32 hops = 4;
+}
+
+message PingRequest {
+  int32 hops = 1;
+}
+
+message Empty {}
+
+service Reader {
+  rpc Read(ReadRequest) returns (Composed);
+  rpc Ping(PingRequest) returns (Empty);
+}
