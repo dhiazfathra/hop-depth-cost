@@ -41,10 +41,15 @@ def agg(c, key):
 
 
 def spread(c, key):
-    """Relative disagreement across kept reps: (max - min) / mean."""
+    """Relative disagreement across kept reps: (max - min) / mean.
+
+    Returns None when the cell has fewer than two kept reps, which is a
+    missing measurement rather than a spread of zero. Callers render it as
+    n/a; a bare nan in the table would read as a computed value.
+    """
     v = [r[key] for r in c]
     if len(v) < 2 or st.mean(v) == 0:
-        return float("nan")
+        return None
     return (max(v) - min(v)) / st.mean(v)
 
 
@@ -69,11 +74,27 @@ print(
 rates = {
     p: next((r["rate"] for r in rows if r["payload"] == p), None) for p in PAYLOADS
 }
-vus = rows[0]["vus"] if rows else "?"
+
+
+def cfg(payload, key):
+    return next((r.get(key) for r in rows if r["payload"] == payload), None)
+
+
 print(
     "Arrival rate: "
-    + ", ".join(f"{p} {rates[p]}/s" for p in PAYLOADS)
-    + f". preAllocatedVUs {vus}, maxVUs {vus * 8}.\n"
+    + ", ".join(
+        f"{p} {rates[p]}/s" if rates[p] else f"{p} not measured" for p in PAYLOADS
+    )
+    + ".\n"
+)
+print(
+    "Per payload class: "
+    + "; ".join(
+        f"{p} {cfg(p, 'duration')} x {cfg(p, 'vus')}-{cfg(p, 'max_vus')} VUs"
+        for p in PAYLOADS
+        if rates[p]
+    )
+    + ".\n"
 )
 
 # --- shape, one transport at a time ----------------------------------------
@@ -95,11 +116,27 @@ for transport in TRANSPORTS:
             p50, p95, p99 = (agg(c, k) for k in ("p50_ms", "p95_ms", "p99_ms"))
             sp = spread(c, "p99_ms")
             mark = ""
-            if sp == sp and sp > SPREAD_FLAG:
-                mark = " !"
+            if sp is None:
+                sp_txt = "n/a"
                 flags.append(
-                    f"rep disagreement: {arm}/{t}/{payload} p99 spread "
-                    f"{sp * 100:.0f}% across kept reps"
+                    f"incomplete cell: {arm}/{t}/{payload} has {len(c)} kept rep(s), "
+                    f"too few to report a spread"
+                )
+            else:
+                sp_txt = f"{sp * 100:.0f}%"
+                if sp > SPREAD_FLAG:
+                    mark = " !"
+                    flags.append(
+                        f"rep disagreement: {arm}/{t}/{payload} p99 spread "
+                        f"{sp * 100:.0f}% across kept reps"
+                    )
+            dropped = sum(r.get("dropped", 0) for r in c)
+            delivered = sum(r["reqs"] for r in c)
+            if dropped > 0.01 * (dropped + delivered):
+                flags.append(
+                    f"offered rate not delivered: {arm}/{t}/{payload} dropped "
+                    f"{dropped} of {dropped + delivered} iterations "
+                    f"({dropped / (dropped + delivered) * 100:.1f}%)"
                 )
             d = (
                 ["--"] * 4
@@ -113,7 +150,7 @@ for transport in TRANSPORTS:
             )
             print(
                 f"| {payload} | {arm} | {p50:.2f} | {p95:.2f} | {p99:.2f} | "
-                f"{agg(c, 'rps'):.0f} | {sp * 100:.0f}%{mark} | " + " | ".join(d) + " |"
+                f"{agg(c, 'rps'):.0f} | {sp_txt}{mark} | " + " | ".join(d) + " |"
             )
     print()
 

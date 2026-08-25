@@ -1,3 +1,4 @@
+/* global __ENV */
 import http from "k6/http";
 import { check } from "k6";
 
@@ -25,6 +26,11 @@ const URL =
 
 const RATE = Number(__ENV.RATE || 100);
 const VUS = Number(__ENV.VUS || 64);
+// maxVUs is capped per payload class rather than as a blind multiple of VUS.
+// An open-loop executor allocates a VU per in-flight request, so an uncapped
+// ceiling turns one transient stall into hundreds of concurrent multi-MB
+// requests, which is enough to OOM a fanout gateway holding W merge buffers.
+const MAXVUS = Number(__ENV.MAXVUS || VUS * 4);
 
 export const options = {
   discardResponseBodies: false,
@@ -38,7 +44,7 @@ export const options = {
       timeUnit: "1s",
       duration: __ENV.DURATION || "20s",
       preAllocatedVUs: VUS,
-      maxVUs: VUS * 8,
+      maxVUs: MAXVUS,
     },
   },
 };
@@ -58,6 +64,8 @@ export function handleSummary(data) {
     limit: Number(LIMIT),
     rate: RATE,
     vus: VUS,
+    max_vus: MAXVUS,
+    duration: __ENV.DURATION || "20s",
     rep: Number(__ENV.REP || 0),
     reqs: data.metrics.http_reqs.values.count,
     rps: data.metrics.http_reqs.values.rate,
