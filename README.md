@@ -57,10 +57,20 @@ the monolith's, computed from k6's `data_received / http_reqs`.
 
 - **Open loop only.** k6's `constant-arrival-rate` executor, never a closed-loop VU count, so a
   slower shape shows up as latency instead of as a quietly reduced offered load.
-- **Arrival rates** were calibrated with short probe runs to the highest rate the `monolith` arm
-  sustains with zero dropped iterations and no queue growth, then held there for every arm:
-  **small 1 500/s, medium 300/s, large 20/s**, `preAllocatedVUs` 128, `maxVUs` 1 024, 20 s per
-  rep.
+- **Arrival rates** were calibrated with short probe runs to a rate every arm sustains with zero
+  dropped iterations and no queue growth, then held there for all of them: **small 1 500/s,
+  medium 300/s, large 20/s**.
+- **Run length is set by sample count, not by the clock.** A p99 is only as good as the number of
+  observations in its top percentile, so each payload class runs long enough to put a useful
+  number there: small 20 s (~30 000 requests), medium 30 s (~9 000), large 90 s (~1 800). The
+  large payload at 20/s for 20 s puts just 4 samples in the top percentile, which makes the p99 a
+  coin flip on whether one transient stall lands inside the window — measured, and discarded.
+- **VU ceilings are capped per payload class**: 64/256 small, 32/128 medium, 16/64 large. An
+  open-loop executor allocates a virtual user per in-flight request, so an uncapped ceiling lets
+  one stall cascade into hundreds of concurrent multi-megabyte requests — enough to take a fanout
+  gateway down and turn the cell into a row of zeroes.
+- **A dead node can never become a data point.** `scripts/run.sh` health-checks every gateway
+  before each cell and refuses to record a cell in which more than 1% of requests failed.
 - **4 reps per cell**, rep 1 discarded as warm-up. The summary reports the spread of p99 across
   the kept reps and flags any cell whose reps disagree by more than 20%.
 - **Fixed seed** (`20260824`), so the planted dataset is identical on every run.
