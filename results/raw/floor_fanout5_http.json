@@ -1,0 +1,22 @@
+{
+  "arm": "fanout5",
+  "transport": "http",
+  "payload": "floor",
+  "limit": 0,
+  "rate": 300,
+  "vus": 32,
+  "max_vus": 128,
+  "duration": "30s",
+  "rep": 2,
+  "reqs": 8998,
+  "rps": 299.78243498675687,
+  "p50_ms": 1.1625065,
+  "p95_ms": 6.745600199999999,
+  "p99_ms": 10.15922727,
+  "avg_ms": 1.991651961880419,
+  "max_ms": 63.618576,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 989780,
+  "url": "http://gw-fanout:8080/floor?user=1&width=5&t=http"
+}

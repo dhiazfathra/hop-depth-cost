@@ -1,0 +1,22 @@
+{
+  "arm": "serial3",
+  "transport": "http",
+  "payload": "small",
+  "limit": 4,
+  "rate": 1500,
+  "vus": 64,
+  "max_vus": 256,
+  "duration": "20s",
+  "rep": 1,
+  "reqs": 29963,
+  "rps": 1498.0546646250732,
+  "p50_ms": 1.004535,
+  "p95_ms": 2.997339799999996,
+  "p99_ms": 6.690915699999992,
+  "avg_ms": 1.47232065500784,
+  "max_ms": 105.303431,
+  "failed": 0,
+  "dropped": 38,
+  "recv_bytes": 41618607,
+  "url": "http://gw-serial:8080/composed?user=1&limit=4&hops=3&t=http"
+}

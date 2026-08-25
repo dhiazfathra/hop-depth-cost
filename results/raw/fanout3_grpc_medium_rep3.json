@@ -1,0 +1,22 @@
+{
+  "arm": "fanout3",
+  "transport": "grpc",
+  "payload": "medium",
+  "limit": 200,
+  "rate": 300,
+  "vus": 32,
+  "max_vus": 128,
+  "duration": "30s",
+  "rep": 3,
+  "reqs": 9001,
+  "rps": 300.0083358587679,
+  "p50_ms": 1.448003,
+  "p95_ms": 7.199519,
+  "p99_ms": 13.383927,
+  "avg_ms": 2.465930125430507,
+  "max_ms": 75.90414,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 489474380,
+  "url": "http://gw-fanout:8080/composed?user=1&limit=200&width=3&t=grpc"
+}

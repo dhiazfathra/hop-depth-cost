@@ -1,0 +1,22 @@
+{
+  "arm": "bff",
+  "transport": "grpc",
+  "payload": "large",
+  "limit": 4000,
+  "rate": 20,
+  "vus": 16,
+  "max_vus": 64,
+  "duration": "90s",
+  "rep": 1,
+  "reqs": 1801,
+  "rps": 20.008514511920563,
+  "p50_ms": 16.144547,
+  "p95_ms": 27.352312,
+  "p99_ms": 33.062441,
+  "avg_ms": 16.852369410327626,
+  "max_ms": 84.064614,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 1956471325,
+  "url": "http://gw-bff:8080/composed?user=1&limit=4000&width=3&hops=2&t=grpc"
+}

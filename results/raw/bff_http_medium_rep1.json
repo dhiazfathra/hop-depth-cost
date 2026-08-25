@@ -1,0 +1,22 @@
+{
+  "arm": "bff",
+  "transport": "http",
+  "payload": "medium",
+  "limit": 200,
+  "rate": 300,
+  "vus": 32,
+  "max_vus": 128,
+  "duration": "30s",
+  "rep": 1,
+  "reqs": 8998,
+  "rps": 299.9022504444296,
+  "p50_ms": 2.520987,
+  "p95_ms": 7.317246349999999,
+  "p99_ms": 15.094544389999987,
+  "avg_ms": 3.6355219042009277,
+  "max_ms": 133.852044,
+  "failed": 0,
+  "dropped": 3,
+  "recv_bytes": 489311240,
+  "url": "http://gw-bff:8080/composed?user=1&limit=200&width=3&hops=2&t=http"
+}

@@ -1,0 +1,22 @@
+{
+  "arm": "fanout3",
+  "transport": "grpc",
+  "payload": "floor",
+  "limit": 0,
+  "rate": 300,
+  "vus": 32,
+  "max_vus": 128,
+  "duration": "30s",
+  "rep": 2,
+  "reqs": 9001,
+  "rps": 300.0243985267387,
+  "p50_ms": 1.209423,
+  "p95_ms": 5.966657,
+  "p99_ms": 9.498801,
+  "avg_ms": 1.7900103392956404,
+  "max_ms": 37.418824,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 990110,
+  "url": "http://gw-fanout:8080/floor?user=1&width=3&t=grpc"
+}

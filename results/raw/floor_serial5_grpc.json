@@ -1,0 +1,22 @@
+{
+  "arm": "serial5",
+  "transport": "grpc",
+  "payload": "floor",
+  "limit": 0,
+  "rate": 300,
+  "vus": 32,
+  "max_vus": 128,
+  "duration": "30s",
+  "rep": 2,
+  "reqs": 9001,
+  "rps": 300.0046174613587,
+  "p50_ms": 1.346291,
+  "p95_ms": 5.854884,
+  "p99_ms": 11.739688,
+  "avg_ms": 2.254615728919014,
+  "max_ms": 71.808154,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 990110,
+  "url": "http://gw-serial:8080/floor?user=1&hops=5&t=grpc"
+}

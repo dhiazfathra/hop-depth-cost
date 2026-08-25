@@ -1,0 +1,22 @@
+{
+  "arm": "serial5",
+  "transport": "grpc",
+  "payload": "small",
+  "limit": 4,
+  "rate": 1500,
+  "vus": 64,
+  "max_vus": 256,
+  "duration": "20s",
+  "rep": 1,
+  "reqs": 29798,
+  "rps": 1489.6980813315677,
+  "p50_ms": 1.3585805,
+  "p95_ms": 4.96352195,
+  "p99_ms": 28.414833699999992,
+  "avg_ms": 2.4221108259950275,
+  "max_ms": 169.159923,
+  "failed": 0,
+  "dropped": 203,
+  "recv_bytes": 41389422,
+  "url": "http://gw-serial:8080/composed?user=1&limit=4&hops=5&t=grpc"
+}

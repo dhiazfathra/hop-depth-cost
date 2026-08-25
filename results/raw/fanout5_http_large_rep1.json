@@ -1,0 +1,22 @@
+{
+  "arm": "fanout5",
+  "transport": "http",
+  "payload": "large",
+  "limit": 4000,
+  "rate": 20,
+  "vus": 16,
+  "max_vus": 64,
+  "duration": "90s",
+  "rep": 1,
+  "reqs": 1801,
+  "rps": 20.004718014441785,
+  "p50_ms": 16.822913,
+  "p95_ms": 28.122381,
+  "p99_ms": 35.068824,
+  "avg_ms": 17.79228402665185,
+  "max_ms": 92.00036,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 1956471325,
+  "url": "http://gw-fanout:8080/composed?user=1&limit=4000&width=5&t=http"
+}

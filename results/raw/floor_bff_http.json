@@ -1,0 +1,22 @@
+{
+  "arm": "bff",
+  "transport": "http",
+  "payload": "floor",
+  "limit": 0,
+  "rate": 300,
+  "vus": 32,
+  "max_vus": 128,
+  "duration": "30s",
+  "rep": 2,
+  "reqs": 9001,
+  "rps": 299.9809584178818,
+  "p50_ms": 1.174187,
+  "p95_ms": 7.215329,
+  "p99_ms": 10.617719,
+  "avg_ms": 2.0926946657038097,
+  "max_ms": 69.281782,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 990110,
+  "url": "http://gw-bff:8080/floor?user=1&width=3&hops=2&t=http"
+}

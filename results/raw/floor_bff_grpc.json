@@ -1,0 +1,22 @@
+{
+  "arm": "bff",
+  "transport": "grpc",
+  "payload": "floor",
+  "limit": 0,
+  "rate": 300,
+  "vus": 32,
+  "max_vus": 128,
+  "duration": "30s",
+  "rep": 2,
+  "reqs": 9001,
+  "rps": 299.95458451652365,
+  "p50_ms": 1.032934,
+  "p95_ms": 7.615961,
+  "p99_ms": 11.346064,
+  "avg_ms": 2.166544121986438,
+  "max_ms": 39.659453,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 990110,
+  "url": "http://gw-bff:8080/floor?user=1&width=3&hops=2&t=grpc"
+}

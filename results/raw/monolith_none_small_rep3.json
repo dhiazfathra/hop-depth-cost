@@ -1,0 +1,22 @@
+{
+  "arm": "monolith",
+  "transport": "none",
+  "payload": "small",
+  "limit": 4,
+  "rate": 1500,
+  "vus": 64,
+  "max_vus": 256,
+  "duration": "20s",
+  "rep": 3,
+  "reqs": 30024,
+  "rps": 1499.8556470616495,
+  "p50_ms": 0.6344369999999999,
+  "p95_ms": 7.1261085500000005,
+  "p99_ms": 11.472347339999995,
+  "avg_ms": 1.7447206838529192,
+  "max_ms": 33.971025,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 41703336,
+  "url": "http://monolith:8080/composed?user=1&limit=4"
+}

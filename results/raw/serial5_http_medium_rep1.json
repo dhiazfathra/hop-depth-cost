@@ -1,0 +1,22 @@
+{
+  "arm": "serial5",
+  "transport": "http",
+  "payload": "medium",
+  "limit": 200,
+  "rate": 300,
+  "vus": 32,
+  "max_vus": 128,
+  "duration": "30s",
+  "rep": 1,
+  "reqs": 9001,
+  "rps": 299.92196473979453,
+  "p50_ms": 5.133218,
+  "p95_ms": 11.234141,
+  "p99_ms": 16.912628,
+  "avg_ms": 6.1505536672592065,
+  "max_ms": 125.82995,
+  "failed": 0,
+  "dropped": 0,
+  "recv_bytes": 489474380,
+  "url": "http://gw-serial:8080/composed?user=1&limit=200&hops=5&t=http"
+}
